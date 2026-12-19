@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NITELORE: GALAXY — WebGL Anti-Gravity Racer</title>
+  <link rel="icon" type="image/png" href="assets/images/logo.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Fullscreen WebGL 3D Viewport -->
+  <canvas id="game-canvas"></canvas>
+  <div id="speed-vignette"></div>
+
+  <!-- Top Navigation & League Bar -->
+  <header id="top-bar">
+    <div class="top-left">
+      <div class="pill credits-pill" id="credits-val">300 CR</div>
+      <div class="pill" id="active-ship-pill">VECTOR</div>
+    </div>
+    <div class="top-right">
+      <div class="league-group" role="group" aria-label="Speed League">
+        <button class="league-btn" data-league="0">F3000</button>
+        <button class="league-btn active" data-league="1">F6000</button>
+        <button class="league-btn" data-league="2">F9000</button>
+      </div>
+      <button class="chip-btn" id="mirror-toggle">MIRROR: OFF</button>
+      <button class="chip-btn active" id="music-toggle">MUSIC</button>
+      <button class="chip-btn active" id="sfx-toggle">SFX</button>
+    </div>
+  </header>
+
+  <!-- Main Title Screen (Floats over live 3D attract race) -->
+  <section id="modal-main">
+    <div class="title-panel">
+      <div class="brand-lockup">
+        <img class="brand-logo" src="assets/images/logo.png" alt="Nitelore: Galaxy" />
+        <div>
+          <div class="brand-kicker">ANTI-GRAVITY CIRCUIT</div>
+          <h1 class="brand-title">NITELORE<br />GALAXY</h1>
+        </div>
+      </div>
+      <p class="brand-desc">
+        120 Hz zero-G hovercraft racing across 12 lifted 3D circuits with 360° vertical loops,
+        700m corkscrews, 7 distinct ships, combat weapons, and live procedural synthwave audio.
+      </p>
+      <div class="menu-grid">
+        <button class="menu-btn hero" id="btn-grand-prix">
+          <span class="menu-btn-title">GRAND PRIX CUPS</span>
+          <span class="menu-btn-sub">3 CHAMPIONSHIPS • 4 RACES EACH • TROPHIES &amp; CREDITS</span>
+        </button>
+        <button class="menu-btn" id="btn-quick-race">
+          <span class="menu-btn-title">QUICK RACE</span>
+          <span class="menu-btn-sub">12 CIRCUITS • 6-SHIP COMBAT</span>
+        </button>
+        <button class="menu-btn" id="btn-time-attack">
+          <span class="menu-btn-title">TIME ATTACK</span>
+          <span class="menu-btn-sub">GOLD / SILVER / BRONZE + GHOST</span>
+        </button>
+        <button class="menu-btn" id="btn-elimination">
+          <span class="menu-btn-title">ELIMINATION</span>
+          <span class="menu-btn-sub">5 LAPS • SURVIVE THE CUT</span>
+        </button>
+        <button class="menu-btn" id="btn-garage">
+          <span class="menu-btn-title">SHIP GARAGE</span>
+          <span class="menu-btn-sub">7 HOVERCRAFT • 6 NEON LIVERIES</span>
+        </button>
+        <button class="menu-btn" id="btn-settings">
+          <span class="menu-btn-title">SETTINGS</span>
+          <span class="menu-btn-sub">CONTROLS • AUDIO • FREE PLAY</span>
+        </button>
+      </div>
+      <div class="controls-strip">
+        <span><kbd>A</kbd><kbd>D</kbd> STEER</span>
+        <span><kbd>Q</kbd><kbd>E</kbd> AIRBRAKES</span>
+        <span><kbd>SPACE</kbd> BOOST</span>
+        <span><kbd>F</kbd> WEAPON</span>
+        <span><kbd>C</kbd> CAMERA</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Grand Prix Cups Modal -->
+  <section id="modal-cups" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2>GRAND PRIX CUPS</h2>
+          <div class="modal-sub">4-RACE CHAMPIONSHIP SERIES • POINTS: 10 / 6 / 4 / 3 / 2 / 1</div>
+        </div>
+        <button class="btn-secondary btn-sm" id="btn-cups-back">← BACK</button>
+      </div>
+      <div class="modal-scroll">
+        <div class="cups-grid" id="cups-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12-Circuit Track Select Modal -->
+  <section id="modal-tracks" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="tracks-modal-title">QUICK RACE</h2>
+          <div class="modal-sub" id="tracks-modal-subtitle">SELECT CIRCUIT</div>
+        </div>
+        <button class="btn-secondary btn-sm" id="btn-tracks-back">← BACK</button>
+      </div>
+      <div class="modal-scroll">
+        <div class="tracks-grid" id="tracks-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3D Ship Garage Overlay -->
+  <section id="overlay-garage" class="hidden">
+    <div class="garage-col">
+      <h3>HOVERCRAFT FLEET (7)</h3>
+      <div class="garage-ship-list" id="garage-ship-list"></div>
+      <div class="garage-actions">
+        <button class="btn-secondary btn-sm" id="btn-garage-back">← MENU</button>
+        <button class="btn-primary btn-sm" id="btn-garage-race">RACE →</button>
+      </div>
+    </div>
+    <div class="garage-col">
+      <div id="garage-detail"></div>
+      <h3>NEON LIVERY</h3>
+      <div class="livery-grid" id="garage-livery-list"></div>
+    </div>
+  </section>
+
+  <!-- Settings & Controls Modal -->
+  <section id="modal-settings" class="modal-backdrop hidden">
+    <div class="modal-card narrow">
+      <div class="modal-header">
+        <div>
+          <h2>SETTINGS &amp; CONTROLS</h2>
+          <div class="modal-sub">OFFLINE CLEAN BUILD • ZERO ADS / IAP</div>
+        </div>
+        <button class="btn-secondary btn-sm" id="btn-settings-back">← BACK</button>
+      </div>
+      <div class="modal-scroll">
+        <div class="settings-list">
+          <div class="setting-row">
+            <label for="set-auto-accel">
+              <strong>AUTO-ACCELERATE</strong>
+              <small>Continuous forward thrust (hold S / Down to brake)</small>
+            </label>
+            <input type="checkbox" id="set-auto-accel" checked />
+          </div>
+          <div class="setting-row">
+            <label for="set-mirror">
+              <strong>MIRROR MODE</strong>
+              <small>Flip all turns, loops, corkscrews, and pads horizontally</small>
+            </label>
+            <input type="checkbox" id="set-mirror" />
+          </div>
+          <div class="setting-row">
+            <label for="set-music">
+              <strong>SYNTHWAVE MUSIC</strong>
+              <small>Procedural 128 BPM WebAudio soundtrack</small>
+            </label>
+            <input type="checkbox" id="set-music" checked />
+          </div>
+          <div class="setting-row">
+            <label for="set-sfx">
+              <strong>ENGINE &amp; COMBAT SFX</strong>
+              <small>Per-ship multi-harmonic EngineVoice &amp; weapon DSP</small>
+            </label>
+            <input type="checkbox" id="set-sfx" checked />
+          </div>
+          <div class="setting-row">
+            <label>
+              <strong>FREE PLAY GARAGE</strong>
+              <small>Unlock all 7 hovercraft immediately for testing</small>
+            </label>
+            <button class="btn-secondary btn-sm" id="btn-unlock-all">UNLOCK ALL</button>
+          </div>
+        </div>
+        <div class="keybinds-table">
+          <div><span>A / D / ← / →</span> Steer</div>
+          <div><span>W / ↑</span> Throttle</div>
+          <div><span>S / ↓</span> Aero Brake</div>
+          <div><span>Q / E</span> L / R Airbrakes</div>
+          <div><span>SPACE / SHIFT</span> Nitro Boost</div>
+          <div><span>F / X / ENTER</span> Fire Weapon</div>
+          <div><span>C</span> Cycle Camera</div>
+          <div><span>ESC / P</span> Pause Race</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- In-Race HUD -->
+  <section id="race-hud" class="hidden">
+    <div class="hud-top-left">
+      <div class="hud-pos-row">
+        <span id="hud-pos">1ST</span>
+        <span id="hud-pos-total">/ 6</span>
+      </div>
+      <div id="hud-lap">LAP 1 / 3</div>
+      <div id="hud-track-name">NEON VALE • F6000</div>
+    </div>
+
+    <div class="hud-top-center">
+      <div id="hud-time" class="mono">00:00.00</div>
+      <div id="hud-best-lap" class="mono">COINS 0</div>
+      <div id="hud-toast" class="hud-toast"></div>
+    </div>
+
+    <div class="hud-top-right">
+      <div class="hud-mini-controls">
+        <button class="hud-icon-btn" id="hud-btn-cam">CAM [C]</button>
+        <button class="hud-icon-btn" id="hud-btn-pause">PAUSE [P]</button>
+      </div>
+      <canvas id="hud-minimap" width="150" height="150"></canvas>
+    </div>
+
+    <div id="hud-countdown" class="hidden">3</div>
+
+    <div class="hud-bottom-left">
+      <div id="hud-status-badges"></div>
+      <div class="gauge-block">
+        <div class="gauge-header"><span>HULL INTEGRITY</span><span id="hud-hull-pct" class="mono">100%</span></div>
+        <div class="gauge-bar"><div id="hud-hull-fill" class="hull-fill" style="width:100%"></div></div>
+      </div>
+      <div class="gauge-block">
+        <div class="gauge-header"><span>NITRO BOOST [SPACE]</span><span id="hud-boost-pct" class="mono">65%</span></div>
+        <div class="gauge-bar"><div id="hud-boost-fill" class="boost-fill" style="width:65%"></div></div>
+      </div>
+    </div>
+
+    <div class="hud-bottom-center">
+      <div id="hud-item-box">
+        <div id="hud-item-code">---</div>
+        <div id="hud-item-name">NO ITEM [F]</div>
+      </div>
+    </div>
+
+    <div class="hud-bottom-right">
+      <div class="speed-readout">
+        <span id="hud-speed" class="mono">000</span>
+        <span class="speed-unit">KM/H</span>
+      </div>
+      <div class="speed-bar-bg"><div id="hud-speed-bar"></div></div>
+      <div class="hud-hints">A/D STEER • Q/E AIRBRAKE • SPACE BOOST • F ITEM • C CAM</div>
+    </div>
+
+    <!-- Mobile Touch Controls -->
+    <div id="touch-controls">
+      <div class="touch-cluster-left">
+        <button class="touch-btn" id="touch-ab-l">AB L</button>
+        <button class="touch-btn" id="touch-left">◀</button>
+        <button class="touch-btn" id="touch-right">▶</button>
+        <button class="touch-btn" id="touch-ab-r">AB R</button>
+      </div>
+      <div class="touch-cluster-right">
+        <button class="touch-btn" id="touch-boost">BOOST</button>
+        <button class="touch-btn" id="touch-fire">FIRE</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pause Modal -->
+  <section id="modal-pause" class="modal-backdrop hidden">
+    <div class="modal-card narrow">
+      <div class="modal-header">
+        <div>
+          <h2>RACE PAUSED</h2>
+          <div class="modal-sub">PRESS ESC OR P TO RESUME</div>
+        </div>
+      </div>
+      <div class="pause-actions">
+        <button class="btn-primary" id="btn-resume">RESUME RACE</button>
+        <button class="btn-secondary" id="btn-restart">RESTART CIRCUIT</button>
+        <button class="btn-secondary" id="btn-quit-menu">QUIT TO MAIN MENU</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Post-Race Results & Cup Standings Modal -->
+  <section id="modal-results" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-scroll" id="results-body"></div>
+    </div>
+  </section>
+
+  <!-- Zero-Dependency Game Modules -->
+  <script src="js/math.js"></script>
+  <script src="js/spline.js"></script>
+  <script src="js/tracks.js"></script>
+  <script src="js/ships.js"></script>
+  <script src="js/physics.js"></script>
+  <script src="js/combat.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/renderer3d.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+# Local IDE settings
+.vscode/
+
+# macOS folder settings
+.DS_Store

@@ -1,0 +1,18 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/game/nitelore_game.gd" id="1_game"]
+[ext_resource type="Script" path="res://scripts/render/race_renderer.gd" id="2_renderer"]
+[ext_resource type="Script" path="res://scripts/audio/nitelore_audio.gd" id="3_audio"]
+[ext_resource type="Script" path="res://scripts/ui/nitelore_ui.gd" id="4_ui"]
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_game")
+
+[node name="RaceRenderer" type="Node3D" parent="."]
+script = ExtResource("2_renderer")
+
+[node name="NiteloreAudio" type="Node" parent="."]
+script = ExtResource("3_audio")
+
+[node name="NiteloreUI" type="CanvasLayer" parent="."]
+script = ExtResource("4_ui")
